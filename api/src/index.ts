@@ -2,7 +2,11 @@ import cors from "cors";
 import express from "express";
 
 import { connect } from "./db.js";
-import { getAllPatients, getPatient } from "./controllers/patientController.js";
+import {
+  getAllPatients,
+  getMyPatientIds,
+  getPatient,
+} from "./controllers/patientController.js";
 import { demoAuth } from "./middleware/demoAuth.js";
 import { requirePermission } from "./middleware/requirePermission.js";
 import { permissionsFor } from "./services/authorize.js";
@@ -47,6 +51,7 @@ app.get("/api/me", demoAuth, async (req, res) => {
 });
 
 app.get("/api/patients", demoAuth, requirePermission("patient", "read"), getAllPatients);
+app.get("/api/patients/mine-ids", demoAuth, requirePermission("patient", "read"), getMyPatientIds);
 app.get("/api/patients/:id", demoAuth, requirePermission("patient", "read"), getPatient);
 
 const port = Number(process.env.PORT ?? 4000);

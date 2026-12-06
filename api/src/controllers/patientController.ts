@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 
 import Patient from "../models/Patient.js";
+import Visit from "../models/Visit.js";
 import { resolveScope, withId } from "../services/scopeEnforcement.js";
 
 /**
@@ -56,4 +57,30 @@ export const getPatient = async (req: Request, res: Response) => {
   }
 
   res.json({ patient });
+};
+
+/**
+ * The UI's own idea of what belongs to the signed-in user, for display.
+ *
+ * Note what this endpoint does: it resolves ownership *correctly*, every
+ * time, regardless of the scoping mode. That is exactly what makes the list
+ * endpoint's failure invisible. The screen looks right -- six cards for a
+ * user who owns six records -- while the response that fed it carried forty.
+ *
+ * A frontend assembling its own view of ownership is not a strawman. It is
+ * the most common way this bug survives review: both halves look reasonable
+ * on their own.
+ */
+export const getMyPatientIds = async (req: Request, res: Response) => {
+  const user = req.user!;
+  if (!user.provider_id) {
+    res.json({ ids: [] });
+    return;
+  }
+
+  const visits = await Visit.find({ attending_provider_id: user.provider_id })
+    .select("patient_id")
+    .lean();
+
+  res.json({ ids: visits.map((v) => String(v.patient_id)) });
 };
