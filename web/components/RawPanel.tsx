@@ -24,23 +24,42 @@ export function RawPanel({
 
   const returned = patients.length;
   const leaking = returned > shown;
+  const unevaluable = scope.unenforceable !== "none";
+  const filtered = scope.filterApplied === "yes";
+
+  // Three things can be true, and only one of them is good news. Keying the
+  // verdict on the row counts alone was itself an instance of this article's
+  // bug: when a role filters nothing on the client the counts agree, and a
+  // panel that reads only those two numbers calls an absent boundary a
+  // present one.
+  const verdict = leaking
+    ? {
+        tone: "bg-rose-50 text-rose-900",
+        line: `${returned - shown} records reached the browser that the screen does not show.`,
+      }
+    : unevaluable
+      ? {
+          tone: "bg-amber-50 text-amber-900",
+          line: "The counts agree, but a declared condition could not be evaluated. Rows are not restricted by it.",
+        }
+      : filtered
+        ? {
+            tone: "bg-emerald-50 text-emerald-900",
+            line: "The screen and the response agree, and the filter went into the query.",
+          }
+        : {
+            tone: "bg-amber-50 text-amber-900",
+            line: "No filter was applied. The counts agree only because this role filters nothing on the client.",
+          };
 
   return (
     <aside className="flex min-h-0 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <h2 className="text-sm font-semibold">What the API actually returned</h2>
 
-      <div
-        className={`mt-3 rounded-lg px-3 py-2 text-sm ${
-          leaking ? "bg-rose-50 text-rose-900" : "bg-emerald-50 text-emerald-900"
-        }`}
-      >
+      <div className={`mt-3 rounded-lg px-3 py-2 text-sm ${verdict.tone}`}>
         <span className="font-mono text-lg font-bold">{shown}</span> shown in the UI ·{" "}
         <span className="font-mono text-lg font-bold">{returned}</span> in the response
-        <p className="mt-1 text-xs opacity-80">
-          {leaking
-            ? `${returned - shown} records reached the browser that the screen does not show.`
-            : "The screen and the response agree. The boundary is in the query."}
-        </p>
+        <p className="mt-1 text-xs opacity-80">{verdict.line}</p>
       </div>
 
       <div className="mt-3">
