@@ -15,6 +15,11 @@ thing standing between the caller and the collection was a boolean that said
 "yes, you may read records of this kind" — which was true, and which says
 nothing at all about *which*.
 
+![Six records on screen, forty in the response](docs/ui-gated-api-unfiltered.png)
+
+*Left: the gated interface, showing the six records that belong to the signed-in
+user. Right: the response that built it, carrying all forty.*
+
 ## Run it
 
 ```sh
@@ -40,6 +45,10 @@ response, differently displayed.
 
 **3. The boundary exists.** Press `enforce`. Same role, same request, and the
 response now carries six. The filter went into the query.
+
+![The same screen, now with six in the response](docs/enforce-filter-applied.png)
+
+*Nothing on the page changed but the panel. The interface was never what was wrong.*
 
 ## Three states, not two
 
@@ -79,6 +88,11 @@ per condition, and the response says so in `X-ABAC-Unenforceable`.
 
 A decision object whose `unenforceable` nobody reads is the same failure as no
 boundary at all, one layer up.
+
+![Forty rows under enforcement, with own_branch_only reported as unenforceable](docs/unenforceable-condition.png)
+
+*The receptionist under full enforcement: forty rows, because the one condition
+their role declares cannot be answered. Reported, not assumed.*
 
 ## Two details worth copying
 
