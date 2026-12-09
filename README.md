@@ -145,3 +145,8 @@ web/
   components/RawPanel.tsx         what the API actually returned
   app/page.tsx                    the client-side filter
 ```
+
+## License
+
+MIT. The point of the two details above is that you copy them, so there is a
+licence here saying you may.
