@@ -1,0 +1,36 @@
+# Typecheck both packages and build the web app on every push and PR.
+#
+# Deliberately does not run the API. Starting it downloads a MongoDB
+# binary from fastdl.mongodb.org, which is a network dependency outside
+# this repository's control -- a CI job that goes red because someone
+# else's CDN is slow teaches people to ignore CI. The demo is exercised
+# by hand; what CI is for here is catching the thing a reader would hit
+# first, which is a repository that no longer compiles.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # --ignore-scripts: the only packages with build scripts here are
+      # esbuild and mongodb-memory-server, and the latter's script is the
+      # binary download this job is avoiding.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - run: pnpm typecheck
+
+      - run: pnpm --filter web build
