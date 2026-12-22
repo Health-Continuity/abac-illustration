@@ -16,17 +16,17 @@ export type ScopingMode = "off" | "observe" | "enforce";
  *
  * `observe` exists so logs can be read against real traffic before rows start
  * disappearing. Going straight from nothing to `enforce` on a dataset whose
- * assignments are incomplete is how a security fix takes the ward offline and
- * gets reverted at 2am.
+ * assignments are incomplete is how a security fix locks people out of
+ * records they need and gets rolled back in a hurry.
  */
 const parseMode = (raw: string | undefined): ScopingMode =>
   raw === "observe" || raw === "enforce" ? raw : "off";
 
 /**
- * DEMO ONLY. The real system reads this from the environment and cannot be
- * changed at runtime, deliberately -- an enforcement switch reachable over
- * HTTP is its own vulnerability. It is mutable here so the article's third
- * scene is a button rather than a restart.
+ * DEMO ONLY. In production this comes from the environment and should not be
+ * switchable at runtime -- an enforcement switch reachable over HTTP is its
+ * own vulnerability. It is mutable here so the article's third scene is a
+ * button rather than a restart.
  */
 let demoOverride: ScopingMode | null = null;
 export const setDemoMode = (mode: ScopingMode) => {

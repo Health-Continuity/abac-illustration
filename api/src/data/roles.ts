@@ -1,6 +1,7 @@
 /**
- * Four roles, one resource. The real system this borrows from has six roles
- * and twenty resources; nothing about the shape problem needs that scale.
+ * Four roles, one resource. A production system would typically have more
+ * roles and resources; one resource keeps the scoping visible, and nothing
+ * about the shape problem needs that scale.
  */
 export const ROLES = [
   {
